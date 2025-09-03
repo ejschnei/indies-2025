@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upcoming Indie Games Database</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .filters {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+            min-width: 120px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            max-height: 70vh;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: top;
+        }
+
+        th {
+            background: #495057;
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background: rgba(42, 82, 152, 0.05);
+        }
+
+        .game-title {
+            font-weight: 600;
+            color: #2a5298;
+            font-size: 1rem;
+        }
+
+        .studio {
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .description {
+            max-width: 300px;
+            line-height: 1.4;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .platforms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .platform {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-hiring {
+            background: #d4edda;
+            color: #155724;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-not-hiring {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-unknown {
+            background: #fff3cd;
+            color: #856404;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .release-date {
+            font-weight: 600;
+            color: #2a5298;
+        }
+
+        .screenshot-link {
+            background: #2a5298;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+
+        .screenshot-link:hover {
+            background: #1e3c72;
+        }
+
+        .expand-btn {
+            background: none;
+            border: none;
+            color: #2a5298;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: underline;
+        }
+
+        .expand-btn:hover {
+            color: #1e3c72;
+        }
+
+        .expanded {
+            display: none;
+            margin-top: 8px;
+            padding: 10px;
+            background: rgba(42, 82, 152, 0.05);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .stats {
+            padding: 20px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2a5298;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-group {
+                justify-content: space-between;
+            }
+            
+            select, input {
+                min-width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 Upcoming Indie Games Database</h1>
+            <p>A comprehensive collection of upcoming indie games from 2025-2026, featuring independent studios and their hiring status</p>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="yearFilter">Release Year:</label>
+                <select id="yearFilter">
+                    <option value="">All Years</option>
+                    <option value="2025">2025</option>
+                    <option value="2026">2026</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="platformFilter">Platform:</label>
+                <select id="platformFilter">
+                    <option value="">All Platforms</option>
+                    <option value="PC">PC</option>
+                    <option value="Switch 2">Switch 2</option>
+                    <option value="Switch">Switch</option>
+                    <option value="PS5">PS5</option>
+                    <option value="Xbox">Xbox</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="hiringFilter">Hiring Status:</label>
+                <select id="hiringFilter">
+                    <option value="">All</option>
+                    <option value="Yes">Hiring</option>
+                    <option value="No">Not Hiring</option>
+                    <option value="Unknown">Unknown</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="searchFilter">Search Games:</label>
+                <input type="text" id="searchFilter" placeholder="Search by name or studio...">
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="gamesTable">
+                <thead>
+                    <tr>
+                        <th>Game Title</th>
+                        <th>Studio</th>
+                        <th>Description</th>
+                        <th>Release Date</th>
+                        <th>Platforms</th>
+                        <th>Hiring Status</th>
+                        <th>Screenshot/Trailer</th>
+                    </tr>
+                </thead>
+                <tbody id="gamesTableBody">
+                    <!-- Game data will be populated here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="stats" id="stats">
+            <div class="stat">
+                <div class="stat-number" id="totalGames">0</div>
+                <div class="stat-label">Total Games</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="hiringStudios">0</div>
+                <div class="stat-label">Studios Hiring</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="switch2Games">0</div>
+                <div class="stat-label">Switch 2 Games</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="gamesIn2025">0</div>
+                <div class="stat-label">2025 Releases</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game data based on research
+        const gamesData = [
+            {
+                title: "Hollow Knight: Silksong",
+                studio: "Team Cherry",
+                description: "The highly anticipated sequel to Hollow Knight, featuring Hornet as the protagonist in a new kingdom filled with deadly enemies and mysteries.",
+                expandedDescription: "Silksong is a full sequel to Hollow Knight featuring Hornet as the playable character. Set in the kingdom of Pharloom, players will ascend through a haunted land ruled by silk and song. The game promises new abilities, characters, and over 165 new enemy types. Originally planned as DLC, it evolved into a standalone sequel that has become one of the most anticipated indie games ever.",
+                releaseDate: "TBD 2025",
+                platforms: ["PC", "Switch", "Switch 2", "PS5", "Xbox"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://store.steampowered.com/app/1030300/Hollow_Knight_Silksong/"
+            },
+            {
+                title: "Mina the Hollower",
+                studio: "Yacht Club Games",
+                description: "A gothic action-adventure from the creators of Shovel Knight, featuring top-down gameplay and a mysterious cursed protagonist.",
+                expandedDescription: "From Yacht Club Games comes a dark action-adventure game featuring Mina, a mouse who wields supernatural abilities to battle monsters and uncover secrets. The game blends classic top-down Zelda-style gameplay with modern design sensibilities, featuring intricate dungeons, challenging boss fights, and a richly detailed gothic world filled with memorable characters.",
+                releaseDate: "October 31, 2025",
+                platforms: ["PC", "Switch", "Switch 2", "PS5", "Xbox"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://yachtclubgames.com/games/mina-the-hollower/"
+            },
+            {
+                title: "Citizen Sleeper 2: Starward Vector",
+                studio: "Jump Over the Age",
+                description: "A dice-driven RPG set in space where you play as a robot with human consciousness, making choices that define your path through the cosmos.",
+                expandedDescription: "The sequel to the critically acclaimed Citizen Sleeper expands the universe beyond the Eye station. Players control a Sleeper - a digitized human consciousness in a robot body - who has broken free from corporate control. The game features tabletop-inspired mechanics with dice rolls determining actions, deep narrative branching, and themes of identity, freedom, and survival in a corporate-dominated future.",
+                releaseDate: "January 31, 2025",
+                platforms: ["PC", "Xbox", "PS5"],
+                hiringStatus: "No",
+                screenshotUrl: "https://store.steampowered.com/app/2135540/Citizen_Sleeper_2_Starward_Vector/"
+            },
+            {
+                title: "Slay the Spire 2",
+                studio: "Mega Crit Games",
+                description: "The highly anticipated sequel to the definitive deck-building roguelike, introducing new characters, cards, and mechanics.",
+                expandedDescription: "The sequel to the game that defined the deck-building roguelike genre. Slay the Spire 2 promises to expand on the original's formula with new characters each featuring unique mechanics, hundreds of new cards, fresh enemies and bosses, and refined gameplay systems. Early Access will allow the community to help shape the game's development, ensuring it meets the high standards set by its predecessor.",
+                releaseDate: "Early Access 2025",
+                platforms: ["PC"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://store.steampowered.com/app/2089990/Slay_the_Spire_2/"
+            },
+            {
+                title: "Hyper Light Breaker",
+                studio: "Heart Machine",
+                description: "A 3D action RPG sequel to Hyper Light Drifter, featuring co-op gameplay and procedurally generated worlds.",
+                expandedDescription: "Heart Machine's ambitious 3D follow-up to the beloved Hyper Light Drifter. Set in the Overgrowth, players explore vast procedurally generated worlds either solo or with up to 3 friends in co-op. The game maintains the series' distinctive art style while introducing new traversal mechanics, deeper RPG systems, and epic boss battles against massive Titans that threaten the world.",
+                releaseDate: "2025",
+                platforms: ["PC", "PS5", "Xbox"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://www.heartmachine.com/hyper-light-breaker"
+            },
+            {
+                title: "Reanimal",
+                studio: "Tarsier Studios",
+                description: "A co-op horror adventure from the creators of Little Nightmares, featuring two children trying to rescue their friends from a twisted world.",
+                expandedDescription: "Tarsier Studios returns with their darkest game yet. Players control a brother and sister duo navigating a nightmarish world filled with grotesque creatures and disturbing imagery. The game supports both single-player (with AI companion) and co-op play, featuring the studio's signature art style and atmospheric storytelling that made Little Nightmares a cult hit.",
+                releaseDate: "2025",
+                platforms: ["PC", "PS5", "Xbox", "Switch 2"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://www.tarsier.se/games/reanimal"
+            },
+            {
+                title: "Wanderstop",
+                studio: "Ivy Road",
+                description: "A cozy tea shop management game from the creators of The Stanley Parable, Gone Home, and featuring music by C418 (Minecraft).",
+                expandedDescription: "A unique collaboration between industry legends: Davey Wreden (The Stanley Parable), Karla Zimonja (Gone Home), and C418 (Minecraft). Players manage a magical tea shop while uncovering the mysterious past of protagonist Alta, a former warrior seeking peace. The game blends cozy management gameplay with deeper narrative themes about trauma, healing, and finding purpose after conflict.",
+                releaseDate: "2025",
+                platforms: ["PC", "Switch"],
+                hiringStatus: "No",
+                screenshotUrl: "https://store.steampowered.com/app/2525980/Wanderstop/"
+            },
+            {
+                title: "Tails of Iron 2",
+                studio: "Odd Bug Studio",
+                description: "A soulslike action-RPG featuring anthropomorphic animals, with settlement management and epic boss battles.",
+                expandedDescription: "The sequel to the critically acclaimed Tails of Iron expands the brutal world of anthropomorphic warfare. Players control Arlo the rat as he builds settlements, manages resources, and engages in challenging soulslike combat. The game features narration by Doug Cockle (Geralt from The Witcher) and promises larger-scale battles, deeper RPG systems, and a more expansive world to explore.",
+                releaseDate: "2025",
+                platforms: ["PC", "PS5", "Xbox", "Switch"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://store.steampowered.com/app/2089350/Tails_of_Iron_2/"
+            },
+            {
+                title: "Neverway",
+                studio: "Coldblood Inc",
+                description: "A nightmarish life sim RPG where you manage a farm while serving as the herald of an immortal god, featuring farming, combat, and romance.",
+                expandedDescription: "A unique blend of cozy farming sim and cosmic horror. Players control Fiona, who escapes her corporate job to run a farm, only to become indebted to an ancient deity. The game features day/night cycles where peaceful farming during the day gives way to nightmarish alternate realities. Includes romance options, crafting systems, and fast-paced combat against eldritch creatures.",
+                releaseDate: "2026",
+                platforms: ["Switch"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://store.steampowered.com/app/2492560/Neverway/"
+            },
+            {
+                title: "Content Warning",
+                studio: "Landfall Games",
+                description: "A multiplayer horror game where players film scary encounters to go viral on 'SpookTube', balancing content creation with survival.",
+                expandedDescription: "From the creators of Totally Accurate Battle Simulator comes a unique take on horror gaming. Teams of content creators venture into dangerous paranormal locations to film supernatural encounters, then edit and upload their footage to gain views and subscribers. The game blends horror elements with social media mechanics, creating tension between getting the best content and staying alive.",
+                releaseDate: "2026",
+                platforms: ["PC", "Switch", "Switch 2"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://landfall.se/games/content-warning"
+            },
+            {
+                title: "UFO 50",
+                studio: "Mossmouth",
+                description: "A collection of 50 complete games from a fictional 1980s game company, spanning multiple genres and decades of gaming history.",
+                expandedDescription: "An ambitious project containing 50 full games, each designed as if they were released by the fictional UFO Soft company between 1982-1989. Created by industry veterans including Derek Yu (Spelunky), the collection spans every genre imaginable - from platformers and RPGs to puzzle games and shoot-em-ups. Each game is fully playable and features authentic 8-bit aesthetics with modern design sensibilities.",
+                releaseDate: "Available Now (2025)",
+                platforms: ["PC", "Switch"],
+                hiringStatus: "No",
+                screenshotUrl: "https://50games.fun/"
+            },
+            {
+                title: "Well Dweller",
+                studio: "Kyle Thompson & Top Hat Studios",
+                description: "A dark fairy tale adventure featuring Glimmer, a tiny bird with a matchstick, journeying through a corrupted kingdom to save his family.",
+                expandedDescription: "A whimsical yet dark fairy tale following Glimmer, a small bird armed only with a matchstick who must venture through a rotting kingdom to rescue his siblings from an evil queen. The game features hand-drawn art reminiscent of classic storybooks, puzzle-solving mechanics, and boss battles against terrifying creatures. Players collect trinkets to upgrade abilities while uncovering the kingdom's dark secrets.",
+                releaseDate: "2026",
+                platforms: ["Switch"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://store.steampowered.com/app/1575200/Well_Dweller/"
+            },
+            {
+                title: "Go-Go Town!",
+                studio: "Prideful Sloth & CULT Games",
+                description: "A town-building and management simulation where you transform a rundown tourist destination into a thriving city.",
+                expandedDescription: "From the creators of Yonder: The Cloud Catcher Chronicles comes a charming town management sim. Players take on the role of mayor, tasked with revitalizing a failed tourist town through construction, resource management, and citizen satisfaction. The game features a colorful art style, deep crafting systems, and the challenge of balancing economic growth with environmental sustainability.",
+                releaseDate: "Spring 2026",
+                platforms: ["Switch", "PC"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://www.pridefulsloth.com/go-go-town"
+            },
+            {
+                title: "Cairn",
+                studio: "The Game Bakers",
+                description: "A survival climbing game where players help Aava scale a dangerous mountain, focusing on authentic mountaineering challenges.",
+                expandedDescription: "The Game Bakers, known for Haven and Furi, tackle a completely new genre with this mountain climbing simulator. Players guide Aava up treacherous peaks, managing resources, weather conditions, and physical limitations. The game emphasizes realistic climbing mechanics, route planning, and the mental challenges of extreme mountaineering, drawing inspiration from games like Journey and Celeste.",
+                releaseDate: "2025",
+                platforms: ["PC", "PS5", "Xbox"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://thegamebakers.com/press/cairn/"
+            },
+            {
+                title: "Tiny Bookshop",
+                studio: "Noodlecake Studios",
+                description: "A cozy management game about running a mobile second-hand bookstore, combining literature love with business simulation.",
+                expandedDescription: "A heartwarming simulation game where players manage a traveling bookshop, discovering rare books, serving literary customers, and building relationships within book-loving communities. The game features authentic book collecting mechanics, customer relationship systems, and seasonal events celebrating different genres and authors. Perfect for book lovers and cozy game enthusiasts.",
+                releaseDate: "Available Now (2025)",
+                platforms: ["PC", "Switch"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://noodlecake.com/games/tiny-bookshop"
+            },
+            {
+                title: "Glaciered",
+                studio: "Independent Developer",
+                description: "A visually striking action game set in a glacial future, featuring aquatic descendants of dinosaurs in an ice-covered world.",
+                expandedDescription: "Set 65 million years in the future, Earth's surface has become a giant ice sheet, and new life forms have evolved beneath the glaciers. Players control the Tuai, descendants of dinosaurs who have adapted to this aquatic world. The game features unique traversal mechanics through icy underwater environments, encounters with massive creatures, and a story about evolution and survival in extreme conditions.",
+                releaseDate: "Winter 2025",
+                platforms: ["Switch 2"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://store.steampowered.com/app/2156740/Glaciered/"
+            },
+            {
+                title: "Caves of Qud",
+                studio: "Freehold Games & Kitfox Games",
+                description: "A deep turn-based roguelike set in a far-future world of sentient plants and mutant creatures, featuring complex simulation systems.",
+                expandedDescription: "A critically acclaimed science-fantasy roguelike finally coming to Switch. Set thousands of years in the future, players explore the titular Caves of Qud, encountering bizarre creatures, ancient technology, and complex faction politics. The game features deep character customization, emergent storytelling, and one of the most detailed simulation systems in gaming, where even minor NPCs have full histories and motivations.",
+                releaseDate: "Winter 2025",
+                platforms: ["Switch"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://www.cavesofqud.com/"
+            },
+            {
+                title: "Winter Burrow",
+                studio: "Pine Creek Games & Noodlecake",
+                description: "A woodland survival game about a mouse returning home to restore their burrow, featuring crafting, cooking, and cozy winter preparation.",
+                expandedDescription: "A charming survival crafting game where players help a mouse prepare for winter by restoring their ancestral burrow. The game emphasizes cozy activities like knitting warm clothing, baking pies, gathering supplies, and decorating the burrow. Features seasonal changes, relationship building with woodland creatures, and a focus on comfort and preparation rather than combat.",
+                releaseDate: "Holiday 2025",
+                platforms: ["Switch"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://www.pinecreekgames.com/winter-burrow"
+            },
+            {
+                title: "Undusted: Letters from the Past",
+                studio: "5minlab Corp & Toge Productions",
+                description: "A heartfelt cleaning simulation game where restoring objects uncovers touching family stories and memories.",
+                expandedDescription: "A unique narrative-driven cleaning game where players restore damaged family heirlooms and personal items, gradually uncovering the emotional stories behind each object. As items are cleaned and repaired, letters, photos, and memories are revealed, telling the story of a family across generations. The game combines satisfying restoration mechanics with emotional storytelling about love, loss, and legacy.",
+                releaseDate: "October 2025",
+                platforms: ["Switch"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://store.steampowered.com/app/1649200/Undusted/"
+            },
+            {
+                title: "Herdling",
+                studio: "Moonray Studios",
+                description: "A stunning mountain traversal game where players guide creatures through breathtaking alpine landscapes on an epic expedition.",
+                expandedDescription: "An atmospheric adventure game focusing on the journey rather than the destination. Players guide a group of creatures through gorgeous mountain environments, solving environmental puzzles and witnessing the beauty of untamed wilderness. The game emphasizes exploration, wonder, and the emotional connection between travelers and the natural world.",
+                releaseDate: "August 21, 2025",
+                platforms: ["Switch"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://moonraystudios.com/herdling"
+            },
+            {
+                title: "Date Everything",
+                studio: "Sassy Chap Games",
+                description: "A dating simulator where you can romance literally anything - from household appliances to abstract concepts.",
+                expandedDescription: "An absurd and heartfelt dating simulation that pushes the boundaries of the genre. Players can pursue romantic relationships with their washing machine, the concept of time, their neighborhood, and dozens of other unconventional partners. Despite its comedic premise, the game explores genuine themes about connection, loneliness, and finding love in unexpected places.",
+                releaseDate: "February 14, 2025",
+                platforms: ["PC", "Switch"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://sassychap.com/date-everything"
+            },
+            {
+                title: "Blue Prince",
+                studio: "Dogubomb",
+                description: "A roguelike puzzle game where you build a mansion one room at a time, with the house resetting daily as you work toward the mysterious room 46.",
+                expandedDescription: "An innovative first-person puzzle adventure that combines roguelike elements with architectural mystery. Each day, you draft rooms from a random selection to build your mansion, learning more about the house's secrets with each iteration. The game features smart environmental storytelling, challenging spatial puzzles, and a haunting atmosphere that builds as you edge closer to uncovering the truth about room 46.",
+                releaseDate: "April 10, 2025",
+                platforms: ["PC", "PS5", "Xbox"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://store.steampowered.com/app/1949970/Blue_Prince/"
+            },
+            {
+                title: "Mouse: P.I. For Hire",
+                studio: "Fumi Games",
+                description: "A noir-style first-person shooter with Cuphead-inspired visuals, combining boomer shooter gameplay with detective investigation.",
+                expandedDescription: "This unique FPS blends the visual style of 1930s animation with fast-paced shooting mechanics and detective work. Players control a private investigator mouse solving crimes in a corrupt city, using both gunplay and deduction skills. The game draws inspiration from Metroid Prime's investigation mechanics while maintaining the frenetic pace of classic boomer shooters like Doom.",
+                releaseDate: "TBA 2025",
+                platforms: ["PC", "PS4", "PS5", "Switch", "Xbox"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://fumigames.com/mouse-pi"
+            },
+            {
+                title: "Croak",
+                studio: "Woodrunner Games",
+                description: "A precision platformer featuring a cursed frog using tongue-grappling mechanics, created by former Cuphead developers.",
+                expandedDescription: "Developed by a small Montreal team with Cuphead alumni, Croak is a challenging platformer about a cursed frog navigating diverse biomes using momentum-based tongue grappling. The game emphasizes flow state gameplay where players must master the unique propulsion mechanics to overcome obstacles. Features massive boss battles against woodland creatures and explores themes of transformation and redemption.",
+                releaseDate: "2025",
+                platforms: ["PC", "Switch"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://woodrunnergames.com/croak"
+            },
+            {
+                title: "Grit and Valor 1949",
+                studio: "Milkstone Studios",
+                description: "A real-time tactics roguelike set in an alternate WW2 dieselpunk timeline, featuring giant mechs and strategic combat.",
+                expandedDescription: "This tactical roguelike combines elements of Into the Breach and Command & Conquer in an alternate 1949 where the war continues with advanced technology. Players command giant mechs in fast, frenetic missions while managing pilot experience and mech upgrades between battles. The game features a Slay the Spire-style map progression system as players work toward enemy headquarters.",
+                releaseDate: "2025",
+                platforms: ["PC"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://store.steampowered.com/app/1879110/Grit_and_Valor__1949/"
+            },
+            {
+                title: "Drop Duchy",
+                studio: "Sleepy Mill",
+                description: "A unique 'Tetris-like' game that combines block-dropping mechanics with deck building, roguelike elements, and medieval kingdom management.",
+                expandedDescription: "Created by former Ubisoft developers, Drop Duchy revolutionizes the falling-block genre by replacing line-clearing with kingdom building. Players arrange tiles featuring villages, lakes, rivers, and guilds while defending against enemy troops. The game blends three different faction systems with procedural generation, creating a fresh take on both puzzle and strategy games with beautiful minimalist art.",
+                releaseDate: "2025",
+                platforms: ["PC", "Switch"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://store.steampowered.com/app/2089040/Drop_Duchy/"
+            },
+            {
+                title: "The Mermaid's Mask",
+                studio: "SFB Games",
+                description: "A 3D murder mystery detective game and sequel to Tangle Tower, featuring Detective Grimoire and Sally investigating a submarine captain's death.",
+                expandedDescription: "The follow-up to the acclaimed Tangle Tower brings back beloved detectives Grimoire and Sally for another supernatural mystery. Set aboard the 'world's strangest submarine,' players investigate the murder of Captain Magnus Mortuga while dealing with possible curses and otherworldly phenomena. The game upgrades to full 3D environments while maintaining the series' trademark humor and clever puzzle design.",
+                releaseDate: "TBA 2025",
+                platforms: ["PC", "Xbox", "PS5"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://sfb-games.com/the-mermaids-mask/"
+            },
+            {
+                title: "Grave Seasons",
+                studio: "Pixel Sprout Studios",
+                description: "A farming simulation RPG with a dark twist - players must tend crops while investigating a serial killer lurking among the townspeople.",
+                expandedDescription: "Dubbed 'slasher Stardew Valley,' this pixel art RPG combines cozy farming simulation with murder mystery elements. Players manage their farm, build relationships with locals, and gradually uncover clues about a serial killer in their midst. The game features romance options (with the risk of dating the killer), seasonal events, and a branching narrative that changes based on your investigative choices.",
+                releaseDate: "TBA 2025",
+                platforms: ["PC", "Switch"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://store.steampowered.com/app/1845220/Grave_Seasons/"
+            },
+            {
+                title: "The Gecko Gods",
+                studio: "Moonburnt Studio",
+                description: "A relaxing puzzle adventure where players control an agile gecko exploring mysterious island ruins, climbing cliffs and solving ancient puzzles.",
+                expandedDescription: "This chill exploration game puts players in control of a gecko with realistic climbing abilities on a mysterious island filled with crumbling ruins. The game emphasizes authentic gecko movement - including wall-climbing and bug-eating - as players uncover the island's lore through environmental storytelling and clever puzzles that make use of the gecko's unique abilities.",
+                releaseDate: "TBA 2025",
+                platforms: ["PC"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://moonburnt.studio/gecko-gods"
+            },
+            {
+                title: "Rebounder",
+                studio: "Stellar Jockeys",
+                description: "A precision platformer with a unique 'pulp-print' visual style inspired by zines and sci-fi comics, featuring speedrun-focused gameplay.",
+                expandedDescription: "This fast-paced precision platformer features a striking visual style that looks like it leaped off the pages of underground comics and sci-fi zines. Players control a worker-turned-rebounder in quick levels designed for unlimited attempts and fast respawn times. The game draws inspiration from Kaizo ROM hacks and speedrunning culture, creating bite-sized challenges that reward mastery and flow state gameplay.",
+                releaseDate: "TBA 2025",
+                platforms: ["PC", "Switch"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://stellarjockeys.com/rebounder"
+            },
+            {
+                title: "Unbeatable",
+                studio: "D-Cell Games",
+                description: "A rhythm-based adventure game set in a world where music is outlawed, featuring chaotic anime-style visuals and frantic musical gameplay.",
+                expandedDescription: "This genre-defying rhythm game takes place in a world where music has been banned, and players must break the rules through rebellious musical expression. The game features an anime-inspired art style, deliberately chaotic and hyperactive rhythm sequences that go beyond traditional QTE mechanics, and a story about the power of music to resist oppression. The developers have kept many details intentionally mysterious.",
+                releaseDate: "TBA 2025",
+                platforms: ["PC", "Switch"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://unbeatable.wtf/"
+            },
+            {
+                title: "Table Flip Simulator",
+                studio: "Table Flip Games",
+                description: "A cathartic physics game where players can flip tables and cause mayhem in various stressful work and social situations.",
+                expandedDescription: "This stress-relief simulator lets players live out their workplace revenge fantasies by flipping tables, desks, and causing controlled chaos in various scenarios like coffee shops and boring lectures. The game features a rage meter that builds up over time, leading to explosive Super Saiyan-style moments of destruction. Perfect for anyone who's ever wanted to dramatically quit their job.",
+                releaseDate: "TBA 2025",
+                platforms: ["PC"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://store.steampowered.com/app/tableflip"
+            },
+            {
+                title: "ChromaGun 2: Dye Hard",
+                studio: "Pixel Maniacs",
+                description: "A first-person puzzle game sequel where players use a paint gun to solve Portal-style environmental challenges with color-based mechanics.",
+                expandedDescription: "The sequel to the acclaimed physics puzzler brings back the paint gun concept but expands it into more complex, brain-bending challenges. Players must paint objects and surfaces different colors to manipulate the environment, open doors, and progress through increasingly difficult chambers. The game builds from simple color-matching to intricate multi-step puzzles requiring spatial reasoning and physics knowledge.",
+                releaseDate: "TBA 2025",
+                platforms: ["PC", "Switch"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://pixelmaniacs.com/chromagun-2"
+            },
+            {
+                title: "Dead Take",
+                studio: "Night Realm Studios",
+                description: "A psychological horror escape room game featuring live-action cutscenes, set in a creepy haunted mansion.",
+                expandedDescription: "This first-person horror experience blends classic adventure game mechanics with modern psychological horror and live-action video segments. Players must investigate and escape from a sinister mansion while uncovering disturbing mysteries through filmed sequences. The game promises to be genuinely unsettling and is designed for players who enjoy mind-bending horror that blurs the line between game and reality.",
+                releaseDate: "July 31, 2025",
+                platforms: ["PC"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://nightrealm.studio/dead-take"
+            },
+            {
+                title: "Discounty",
+                studio: "Crinkle Cut Games",
+                description: "A narrative-focused game exploring capitalism and community dynamics through the lens of retail work and economic systems.",
+                expandedDescription: "This thoughtful indie explores themes of capitalism, community, and economic inequality through interactive storytelling. The game synchronizes its mechanics with its narrative message, creating a cohesive experience that comments on modern economic systems while telling a human story. Players navigate the complexities of retail work and community relationships in a system designed around profit rather than people.",
+                releaseDate: "TBA 2025",
+                platforms: ["PC"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://crinklecutgames.com/discounty"
+            },
+            {
+                title: "CloverPit",
+                studio: "Panik Arcade",
+                description: "A slot machine-based horror game described as 'the demonic lovechild of Balatro and Buckshot Roulette,' featuring debt-driven gameplay.",
+                expandedDescription: "This grungy horror game combines gambling mechanics with survival elements, challenging players to accumulate enough cash each round to pay off mounting debts or face 'the pit.' Rather than pure gambling, the game focuses on finding ways to break and manipulate slot machine rules to meet objectives. With over 700,000 demo downloads, it's become one of Steam's most wishlisted upcoming indie games.",
+                releaseDate: "September 3, 2025",
+                platforms: ["PC"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://store.steampowered.com/app/2547180/CloverPit/"
+            },
+            {
+                title: "Henry Halfhead",
+                studio: "Lululu Entertainment",
+                description: "A sandbox adventure where players control a character who is literally half a head and can transform into over 250 different objects.",
+                expandedDescription: "This quirky sandbox adventure features Henry, a half-headed character with the unique ability to transform into any nearby object. With over 250 transformable items, local co-op support, and open-ended gameplay, the game emphasizes creativity and experimentation. Players can become anything from household items to complex machinery, each with unique properties and interactions.",
+                releaseDate: "September 16, 2025",
+                platforms: ["Switch", "PS5", "PC"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://lululu.com/henryhalfhead"
+            },
+            {
+                title: "Zoe Begone!",
+                studio: "Film Strip Games",
+                description: "A bullet hell shooter with hand-drawn visuals where the action plays out on a film strip, with a devilish animator creating enemies in real-time.",
+                expandedDescription: "This unique bullet hell game features a meta-narrative where players control Zoe as she fights through challenges created by a mischievous animator. The action literally unfolds on a film strip, with enemies being drawn and painted into existence during gameplay. The hand-drawn aesthetic and creative premise make it stand out in the crowded bullet hell genre.",
+                releaseDate: "TBA 2025",
+                platforms: ["PC"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://filmstripgames.com/zoe-begone"
+            },
+            {
+                title: "Ender Magnolia: Bloom in the Mist",
+                studio: "Live Wire & Binary Haze Interactive",
+                description: "A metroidvania sequel to Ender Lilies, featuring Lilac and her Homunculi companions in challenging combat-focused exploration.",
+                expandedDescription: "The follow-up to 2021's acclaimed Ender Lilies continues the series' unique combat system where defeated bosses become fighting companions called Homunculi. Players control Lilac as she explores dark environments, with the Homunculi providing different attack patterns and abilities that can be combined for strategic combat. The game is more challenging than typical metroidvanias but offers deep customization through Homunculi synergies.",
+                releaseDate: "Available Now (2025)",
+                platforms: ["PC", "Switch", "PS5", "Xbox"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://endermagnolia.com/"
+            },
+            {
+                title: "darkwebSTREAMER",
+                studio: "We Have Always Lived In The Forest",
+                description: "A psychological horror RPG with narrative roguelike elements, exploring the dark corners of the internet and social media culture.",
+                expandedDescription: "Described by director Chantal Ryan as a genre-bending experience that combines psychological horror with social commentary, this game explores the darkest parts of the web while critiquing social media culture. The narrative roguelike structure ensures high replayability as players dive deeper into internet mysteries. The game promises to be deeply unsettling while offering incisive commentary on modern digital society.",
+                releaseDate: "TBA",
+                platforms: ["PC"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://darkwebstreamer.com"
+            },
+            {
+                title: "Axis Football 2026",
+                studio: "Axis Games",
+                description: "A comprehensive football simulation featuring full franchise modes, extensive customization, and NFL-style league management.",
+                expandedDescription: "After skipping 2025 to focus on quality, Axis Games returns with their most feature-complete football simulation yet. The game offers multiple league setups, complete team customization (uniforms, logos, playbooks), deep franchise modes that surpass Madden in complexity, and extensive modding support. This indie title has become the go-to choice for serious football simulation enthusiasts.",
+                releaseDate: "September 2025",
+                platforms: ["PC", "Mobile"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://axisgames.com/football-2026"
+            },
+            {
+                title: "Desperate Place",
+                studio: "Titan Studios",
+                description: "A sci-fi tower defense game with city-building elements and top-down shooter mechanics, featuring player-controlled movement during battles.",
+                expandedDescription: "This innovative tower defense game breaks genre conventions by allowing direct player control during combat. Players build defensive structures and manage city development while also controlling a character who can move around the battlefield and engage enemies directly. The game combines strategic planning with real-time action, creating a unique hybrid experience in the tower defense genre.",
+                releaseDate: "April 22, 2025",
+                platforms: ["PC"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://store.steampowered.com/app/desperateplace"
+            },
+            {
+                title: "Skate Story",
+                studio: "sam eng",
+                description: "A surreal skating adventure featuring unique glass-world aesthetics and unconventional skateboarding mechanics.",
+                expandedDescription: "From developer sam eng comes this highly anticipated skating game that emphasizes atmosphere and artistic vision over traditional skateboarding gameplay. Set in a world made of glass and featuring abstract, dreamlike environments, the game combines skating mechanics with narrative exploration. The game has garnered significant attention for its unique visual design and approach to the skating genre.",
+                releaseDate: "Delayed to 2025",
+                platforms: ["PC", "PS5"],
+                hiringStatus: "No",
+                screenshotUrl: "https://sameng.me/skate-story"
+            },
+            {
+                title: "Bloodthief",
+                studio: "Blargis",
+                description: "A fast-paced 'boomer-slasher' where you play as a vampire using momentum-based parkour and brutal melee combat through medieval dungeons.",
+                expandedDescription: "This ultra-fast first-person melee game combines Ghostrunner-style parkour with vampire themes and retro-inspired challenge. Players drink enemy blood to fuel devastating abilities, wall-run through hazardous dungeons, and chain momentum-based attacks in fluid combat. The game features branching paths, secrets, and shortcuts that reward creative navigation and skillful play. Made by new indie studio Blargis as their debut title, it promises to push players to their limits while making them feel like the ultimate killing machine.",
+                releaseDate: "September 22, 2025",
+                platforms: ["PC"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://store.steampowered.com/app/2533600/Bloodthief/"
+            },
+            {
+                title: "Sunderfolk",
+                studio: "Secret Door (Dreamhaven)",
+                description: "A tactical co-op RPG inspired by tabletop gaming where players use phones as controllers for shared-screen adventures with up to 4 players.",
+                expandedDescription: "This innovative tactical RPG recreates the tabletop gaming experience through digital means. Up to four players use their smartphones as controllers, character sheets, and ability card decks while sharing a single screen. The game features six unique classes (Arcanist, Bard, Berserker, Pyromancer, Ranger, Rogue) with card-based combat and strategic positioning. Only one copy needed - friends join via free mobile app. Founded by former Blizzard veterans including Mike Morhaime, it bridges traditional board games and modern gaming.",
+                releaseDate: "Available Now (April 23, 2025)",
+                platforms: ["PC", "PS5", "Xbox", "Switch"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://store.steampowered.com/app/2414270/Sunderfolk/"
+            },
+            {
+                title: "Clair Obscur: Expedition 33",
+                studio: "Sandfall Interactive",
+                description: "A groundbreaking turn-based RPG with real-time mechanics, set in Belle Époque France. 2025's highest-rated game with 3.3M copies sold.",
+                expandedDescription: "This French indie sensation became 2025's surprise hit, selling 3.3 million copies and achieving a 92/100 critic score. The game blends traditional JRPG turn-based combat with real-time dodge/parry mechanics, featuring AAA-quality production from a 33-person core team. Set in a dark fantasy world inspired by Belle Époque France, players control Expedition 33 on a quest to destroy the Paintress who erases people yearly. Features voice acting from Charlie Cox, Ben Starr, and Jennifer English.",
+                releaseDate: "Released April 24, 2025",
+                platforms: ["PC", "PS5", "Xbox"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://store.steampowered.com/app/1903340/Clair_Obscur_Expedition_33/"
+            },
+            {
+                title: "Rotwood",
+                studio: "Klei Entertainment",
+                description: "A 2.5D beat 'em up with co-op for up to 4 players, featuring deep combat mechanics and gear progression in corrupted forest biomes.",
+                expandedDescription: "From the makers of Don't Starve and Oxygen Not Included, Rotwood is a challenging action game focused on combat mastery. Players battle corrupted beasts through multiple biomes, each with unique bosses and mini-bosses. Features 4 weapon classes with distinct fighting styles, extensive gear progression, and 4 difficulty levels per biome. The game launched in Early Access in April 2024, attracted 200,000+ players, and continues development through 2025 with planned full release.",
+                releaseDate: "Early Access (April 24, 2024), Full Release 2025",
+                platforms: ["PC"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://store.steampowered.com/app/2015270/Rotwood/"
+            },
+            {
+                title: "Windblown",
+                studio: "Motion Twin",
+                description: "Lightning-fast action roguelite with 3-player co-op from the creators of Dead Cells, featuring anthropomorphic warriors in floating sky islands.",
+                expandedDescription: "Motion Twin's follow-up to Dead Cells brings their signature tight combat to a 3D isometric perspective. Players control animal-like Leapers exploring the deadly Vortex through floating islands, using unlimited dash abilities for lightning-fast movement. Features weapon synergies where primary attacks trigger secondary weapon effects, up to 3-player online co-op, and the studio's proven Early Access development model. Released in Early Access October 2024, full release expected 2026.",
+                releaseDate: "Early Access (October 24, 2024), Full Release 2026",
+                platforms: ["PC"],
+                hiringStatus: "Yes",
+                screenshotUrl: "https://store.steampowered.com/app/1911610/Windblown/"
+            },
+            {
+                title: "DuneCrawl",
+                studio: "Alientrap",
+                description: "A 1-4 player co-op action-adventure where players pilot massive crustacean Dune Crawlers through desert exploration and treasure hunting.",
+                expandedDescription: "From the makers of Apotheon and Cryptark, DuneCrawl features players as desert privateers exploring vast dust seas aboard gigantic walking crustaceans equipped with cannons and treasure maps. The game combines vehicle-based exploration with town defense missions, bandit raids, and hidden treasure discovery. Features hand-drawn pseudo-3D art reminiscent of early 90s games, both online and local co-op support, and dynamic combat against desert enemies ranging from bandits to sandworms.",
+                releaseDate: "First Half 2025",
+                platforms: ["PC"],
+                hiringStatus: "Unknown",
+                screenshotUrl: "https://store.steampowered.com/app/1833200/DuneCrawl/"
+            }
+        ];
+
+        let filteredData = gamesData;
+
+        function renderTable() {
+            const tbody = document.getElementById('gamesTableBody');
+            tbody.innerHTML = '';
+
+            filteredData.forEach(game => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="game-title">${game.title}</div>
+                    </td>
+                    <td>
+                        <div class="studio">${game.studio}</div>
+                    </td>
+                    <td>
+                        <div class="description">
+                            ${game.description}
+                            <button class="expand-btn" onclick="toggleExpanded(this)">Read More</button>
+                            <div class="expanded">${game.expandedDescription}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="release-date">${game.releaseDate}</div>
+                    </td>
+                    <td>
+                        <div class="platforms">
+                            ${game.platforms.map(platform => `<span class="platform">${platform}</span>`).join('')}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status-${game.hiringStatus.toLowerCase()}">${game.hiringStatus}</span>
+                    </td>
+                    <td>
+                        <a href="${game.screenshotUrl}" target="_blank" class="screenshot-link">View Media</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            updateStats();
+        }
+
+        function toggleExpanded(btn) {
+            const expanded = btn.nextElementSibling;
+            if (expanded.style.display === 'block') {
+                expanded.style.display = 'none';
+                btn.textContent = 'Read More';
+            } else {
+                expanded.style.display = 'block';
+                btn.textContent = 'Show Less';
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalGames').textContent = filteredData.length;
+            
+            const hiringStudios = filteredData.filter(game => game.hiringStatus === 'Yes').length;
+            document.getElementById('hiringStudios').textContent = hiringStudios;
+            
+            const switch2Games = filteredData.filter(game => 
+                game.platforms.includes('Switch 2')).length;
+            document.getElementById('switch2Games').textContent = switch2Games;
+            
+            const games2025 = filteredData.filter(game => 
+                game.releaseDate.includes('2025')).length;
+            document.getElementById('gamesIn2025').textContent = games2025;
+        }
+
+        function applyFilters() {
+            const yearFilter = document.getElementById('yearFilter').value;
+            const platformFilter = document.getElementById('platformFilter').value;
+            const hiringFilter = document.getElementById('hiringFilter').value;
+            const searchFilter = document.getElementById('searchFilter').value.toLowerCase();
+
+            filteredData = gamesData.filter(game => {
+                const matchesYear = !yearFilter || game.releaseDate.includes(yearFilter);
+                const matchesPlatform = !platformFilter || game.platforms.includes(platformFilter);
+                const matchesHiring = !hiringFilter || game.hiringStatus === hiringFilter;
+                const matchesSearch = !searchFilter || 
+                    game.title.toLowerCase().includes(searchFilter) ||
+                    game.studio.toLowerCase().includes(searchFilter) ||
+                    game.description.toLowerCase().includes(searchFilter);
+
+                return matchesYear && matchesPlatform && matchesHiring && matchesSearch;
+            });
+
+            renderTable();
+        }
+
+        // Event listeners
+        document.getElementById('yearFilter').addEventListener('change', applyFilters);
+        document.getElementById('platformFilter').addEventListener('change', applyFilters);
+        document.getElementById('hiringFilter').addEventListener('change', applyFilters);
+        document.getElementById('searchFilter').addEventListener('input', applyFilters);
+
+        // Initial render
+        renderTable();
+    </script>
+</body>
+</html>
